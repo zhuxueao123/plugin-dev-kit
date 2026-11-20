@@ -22,13 +22,15 @@
       "actionId": "replace-with-create-action-id",
       "displayName": "新建",
       "orderIndex": 10,
-      "layoutSlot": "toolbar"
+      "layoutSlot": "toolbar-primary",
+      "metadata": "{\"ui\":{\"icon\":\"add\",\"color\":\"primary\",\"variant\":\"filled\",\"size\":\"md\"}}"
     },
     {
       "actionId": "replace-with-view-action-id",
       "displayName": "查看",
       "orderIndex": 20,
-      "layoutSlot": "row"
+      "layoutSlot": "row-primary",
+      "metadata": "{\"selectionScope\":\"row\",\"ui\":{\"icon\":\"visibility\",\"color\":\"primary\",\"variant\":\"flat\",\"size\":\"sm\"}}"
     }
   ]
 }

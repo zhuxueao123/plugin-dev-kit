@@ -171,6 +171,26 @@ AI 选型规则：
 
 关联字段继续配置目标实体和关联键。原有 `displayFields` 用于关联选择和链接名称，`keyFields` 用于气泡的详情内容及 AI 助手的默认摘要。AI 助手按显式给出的 `ui.answerFields` 生成指定字段的回答。业务引用预览要求目标实体存在可访问的表单场景，按业务编码引用时，目标键应唯一。未设置重点字段时，业务气泡默认取前四个非系统字段中可查看且有值的项。
 
+列表中的 UUID 引用字段只要配置了 `relation.entity`、`targetField = id` 和可选的 `displayFields`，平台会按当前页批量解析目标记录并显示名称，不需要再创建 `xxx_id_name` 关联字段。解析过程遵守目标功能、数据范围和字段权限；无权访问或找不到目标记录时保留原始值。以业务编码而不是 UUID id 保存的引用，仍应使用显式 `sourceType = related` 字段，以便查询、排序和导出保持确定性。
+
+场景元数据可配置加载完成钩子：
+
+```json
+{
+  "lifecycleHooks": {
+    "afterLoad": {
+      "pluginBinding": {
+        "pluginCode": "supplier_runtime_rules",
+        "capabilityCode": "decorate_supplier_form",
+        "params": {}
+      }
+    }
+  }
+}
+```
+
+插件能力 slot 使用 `scenario.load.post`。表单加载时插件收到当前模型，列表加载时收到当前页 `records/pageIndex/pageSize`；返回的 `business.ui.fields/actions` 会立即应用，列表也可返回 `business.records` 替换当前页数据。
+
 创建人和修改人使用 `created_by`、`updated_by`，在场景中设为只读。界面以 `[账号]姓名` 回显，悬停查看账号、姓名、部门和状态。业务数据提交仍使用原始用户 ID。
 
 ## 5. 编号规则配置
@@ -1104,6 +1124,7 @@ AI 建模规则：
 - 字段数量超过 12 个，建议主动配置标签页。
 - 从旧平台迁移时，旧平台字段块、分组标题、页签、区域都应优先转为 `tabs`。
 - 如果包含主从表，主表字段的标签页配置放在 `metadata.formLayout`；子表列表仍放在 `metadata.detailTables`。
+- 业务表单读取 `detailTables` 引用的明细实体元数据时，使用当前功能和场景做运行时授权。角色只需具有 `feature.<功能编码>.access` 或对应的 `scenario.<功能编码>.<场景编码>.access`；平台仅放行该场景实际引用的明细实体，不需要授予 `system.metadata.manage`。
 - 不要用标签页隐藏字段；字段显隐应在 `fieldGroups[].form.visible` / `fieldGroups[].detail.visible` 中配置。
 
 CLI 请求示例见 `examples/update_detail_scenario_tabs.json`。
@@ -1124,7 +1145,8 @@ CLI 请求示例见 `examples/update_detail_scenario_tabs.json`。
 - `layoutSlot`
   含义：动作展示位置。
   默认：`toolbar`。
-  常见值：`toolbar`、`row`、`toolbar-primary`、`row-primary`。
+  常见值：`toolbar`、`row`、`toolbar-primary`、`toolbar-secondary`、`row-primary`、`both`。
+  说明：这是按钮位置的正式字段；`metadata.placement` 仅用于兼容旧配置。配置页保存时会让两者保持一致。
 
 - `visibilityRule`
   含义：显示规则。
@@ -1139,7 +1161,9 @@ CLI 请求示例见 `examples/update_detail_scenario_tabs.json`。
 常见 metadata 内容：
 
 - `placement`
-  含义：动作放在工具条还是行内。
+  含义：兼容旧配置的动作位置，值为 `toolbar`、`row` 或 `both`。新配置以 `layoutSlot` 为准。
+- `ui`
+  含义：按钮表现，可配置 `icon`、`color`、`variant`、`size`；列表工具栏和行内按钮都会使用这些属性。
 - `selectionScope`
   含义：需要的选择范围，如 `none`、`row`、`single`、`multi`。
 - `navigation`

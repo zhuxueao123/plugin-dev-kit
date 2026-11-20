@@ -92,6 +92,8 @@ asapflow system create-feature --input create_supplier_feature.json
 - `status = inactive` 时将 `email` / `phone` 设为只读
 - 禁用 `save`
 
+同一 `scenario.load.post` 能力也可绑定到列表场景的 `lifecycleHooks.afterLoad`。列表钩子收到当前页的 `records/pageIndex/pageSize`，返回的 `business.ui.fields/actions` 会在首次加载时生效，不需要先执行任意按钮。
+
 ### 4.3 列表规则插件
 
 插件：

@@ -57,6 +57,11 @@
 26. 创建或更新表单类场景时，如果字段很多，或旧平台字段已经按块/分组组织，应在场景 `metadata.formLayout` 中配置 `type = tabs`，不要让所有字段平铺在表单页。
 27. 引用预览和默认摘要用目标实体的 `metadata.keyFields`。配置项使用目标实体字段编码，关系选择器继续使用原有 `displayFields`。
 28. 场景写入使用 `componentType`，扩展属性按建模参考放入 `extraMetadata`。收到 400 时先查看响应的 `path` 和 `message`。
+29. 场景动作位置以 `layoutSlot` 为准；`toolbar-primary`、`toolbar-secondary`、`row-primary` 和 `both` 分别表示工具栏、次工具栏、行内和两处。按钮样式写入场景动作的 `metadata.ui`。
+30. UUID 引用列配置 `relation.entity`、`targetField = id` 和 `displayFields` 后会自动显示名称，不要再为列表额外制造 `xxx_id_name` 字段。
+31. `lifecycleHooks.afterLoad` 绑定的插件能力必须使用 `scenario.load.post` slot；表单和列表都会在数据加载后调用。
+32. `detailTables` 引用的明细实体按当前功能/场景做运行时授权。普通业务角色不需要也不应获得 `system.metadata.manage`。
+33. CLI 版本与平台镜像版本相互独立。`asapflow --version` 只能证明本地 CLI 版本；CLI 0.2.11 起用 `auth health-check` 查看服务端的 `version/revision/buildId/environment`，也可读取 `/api/system/version`。
 
 ## 建议先给 AI 的文件
 

@@ -158,6 +158,16 @@ AI 选型规则：
 }
 ```
 
+### 引用列自动显示与加载完成钩子
+
+列表中的 UUID 引用字段只要配置了 `relation.entity`、`targetField = id` 和可选的 `displayFields`，平台会按当前页批量解析目标记录并显示名称，不需要再创建 `xxx_id_name` 关联字段。解析过程遵守目标功能、数据范围和字段权限；无权访问或找不到目标记录时保留原始值。以业务编码而不是 UUID id 保存的引用，仍应使用显式 `sourceType = related` 字段。
+
+场景元数据可通过 `lifecycleHooks.afterLoad.pluginBinding` 绑定 slot 为 `scenario.load.post` 的插件能力。表单加载时插件收到当前模型，列表加载时收到当前页 `records/pageIndex/pageSize`；返回的 `business.ui.fields/actions` 会立即应用。
+
+`detailTables` 引用的明细实体元数据按当前功能和场景做运行时授权。业务角色只需具有功能访问权限或对应场景访问权限，不需要也不应授予 `system.metadata.manage`；未被当前场景引用的实体仍返回 403。
+
+CLI 版本与平台镜像版本相互独立。CLI 0.2.11 起可用 `asapflow auth health-check` 查看新版服务端返回的 `version/revision/buildId/environment`；也可直接读取 `GET /api/system/version`。不要用本地 CLI 版本推断实例已经升级。
+
 ## 5. 编号规则配置
 
 ### 5.1 `number-rule create`
@@ -1109,7 +1119,8 @@ CLI 请求示例见 `examples/update_detail_scenario_tabs.json`。
 - `layoutSlot`
   含义：动作展示位置。
   默认：`toolbar`。
-  常见值：`toolbar`、`row`、`toolbar-primary`、`row-primary`。
+  常见值：`toolbar`、`row`、`toolbar-primary`、`toolbar-secondary`、`row-primary`、`both`。
+  说明：这是按钮位置的正式字段；`metadata.placement` 仅用于兼容旧配置。配置页保存时会让两者保持一致。
 
 - `visibilityRule`
   含义：显示规则。
@@ -1124,7 +1135,9 @@ CLI 请求示例见 `examples/update_detail_scenario_tabs.json`。
 常见 metadata 内容：
 
 - `placement`
-  含义：动作放在工具条还是行内。
+  含义：兼容旧配置的动作位置，值为 `toolbar`、`row` 或 `both`。新配置以 `layoutSlot` 为准。
+- `ui`
+  含义：按钮表现，可配置 `icon`、`color`、`variant`、`size`；列表工具栏和行内按钮都会使用这些属性。
 - `selectionScope`
   含义：需要的选择范围，如 `none`、`row`、`single`、`multi`。
 - `navigation`

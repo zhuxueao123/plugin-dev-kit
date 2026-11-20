@@ -34,6 +34,18 @@ CLI 会优先读取可执行文件同目录下的：
 - `action` 不等于 `scenario`
 - 默认情况下，一个功能可以包含多个场景；一个场景可以绑定多个动作
 
+## 1.2 CLI 与平台版本
+
+CLI、平台后端和平台前端分别构建。`asapflow --version` 只表示当前机器上的 CLI 版本，不能用来判断目标实例是否已经更新平台镜像。CLI 0.2.11 起，`asapflow auth health-check` 会在新版服务端返回 `version/revision/buildId/environment`；也可直接访问只读接口 `GET /api/system/version`。
+
+排查运行页行为时应同时确认实例实际使用的镜像标签/镜像 ID，并观察浏览器请求。带明细表的业务表单在新版中通过以下运行时接口读取明细实体元数据：
+
+```text
+GET /api/runtime-meta/entities/<明细实体编码>?featureCode=<功能编码>&scenarioCode=<场景编码>
+```
+
+如果浏览器仍请求 `/api/meta/entities/<明细实体编码>` 并返回 403，说明加载的是旧版前端资源，而不是缺少实体级权限。不要为规避该问题给普通用户授予 `system.metadata.manage`；应升级平台前后端镜像，并在升级后重新登录、强制刷新浏览器资源。
+
 ## 2. 调用方式
 
 CLI 对外只保留按模块分组的命令，不再提供单独的 `run <capability>` 别名层。
@@ -370,6 +382,12 @@ asapflow data-source refresh
 26. `bi execute-query` 默认执行草稿查询，只有显式增加 `--published` 才执行发布版本
 27. BI 查询支持 SQL、插件接口和静态数据；SQL 必须使用参数绑定，CLI 不在本地执行 SQL，数据库类型识别和安全校验都由后端完成
 28. BI 主页绑定使用 `bi save-homepage-binding`，不要写进看板 `definition` JSON
+29. 场景动作位置以 `layoutSlot` 为准：工具栏使用 `toolbar-primary` / `toolbar-secondary`，行内使用 `row-primary`，需要两处展示时使用 `both`；`metadata.placement` 仅用于旧配置兼容
+30. 场景动作的图标、颜色、变体和尺寸写入 `metadata.ui.icon/color/variant/size`；不要依赖执行动作后才返回 UI 覆盖来补齐静态样式
+31. UUID 引用字段配置 `relation.entity`、`targetField = id` 和可选 `displayFields` 后，列表会批量解析显示名称；业务键引用仍使用显式 `sourceType = related` 字段
+32. `lifecycleHooks.afterLoad.pluginBinding` 应绑定 slot 为 `scenario.load.post` 的能力；表单收到当前模型，列表收到当前页 `records/pageIndex/pageSize`
+33. 普通用户读取 `detailTables` 明细实体元数据只需要当前功能访问权限或对应场景访问权限。平台仅放行当前场景实际引用的实体，不需要 `system.metadata.manage`
+34. CLI 版本与平台镜像版本独立；看到旧接口路径或旧页面行为时先确认实例镜像和浏览器静态资源，不要通过扩大角色权限掩盖版本不一致
 
 ## 7. 修改已有功能/场景时的建议
 
@@ -384,3 +402,5 @@ asapflow data-source refresh
 7. `system update-feature --feature-id <id>` 场景已兼容；CLI 会内部解析 feature 列表后再执行更新，不再依赖后端按 id 的读取接口
 8. 如果编辑的是字段较多的 `form/detail` 场景，确认 `metadata.formLayout` 已保留或补齐；缺失时运行页会回退为平铺表单
 9. 旧平台维护列表场景如果携带 `formLayout/detailTables`，必须同步到新建/编辑/查看实际跳转的默认 `detail` 场景；使用导出物 `default_detail_scenario_patch_seed.json` 时，先解析目标场景 ID，再提交其中的 patch 请求体，并单独解析真实 `save` action ID
+10. 修改场景动作时保留 `layoutSlot` 和 `metadata.ui`；工具栏动作不会自动出现在行内，只有 `both` 才会同时显示
+11. 配置 `detailTables` 后用普通业务账号打开新建、编辑和查看表单，确认明细实体请求走 `/api/runtime-meta/entities/...`；不要只用管理员账号验收

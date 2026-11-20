@@ -5,7 +5,7 @@
 - `auth whoami`
   用途：确认当前 token 是否有效、当前身份是谁
 - `auth health-check`
-  用途：确认 CLI 是否能访问平台 API
+  用途：确认 CLI 是否能访问平台 API；CLI 0.2.11 起在新版服务端同时显示平台镜像版本、提交号、构建编号和运行环境
 - `auth use-token`
   用途：写入本地配置文件
 - `auth login`
@@ -369,6 +369,11 @@ AI 不得把名称为 `replace` 的命令理解为追加，也不得为了“增
 15. 修改 BI 看板前先执行 `bi get`；`bi update` 是完整草稿更新，必须保留未修改的查询和组件
 16. BI SQL 必须参数化，CLI 不在本地执行 SQL，数据库识别与安全校验由后端完成
 17. BI 主页绑定使用 `bi save-homepage-binding`，不要写入看板 `definition` JSON
+18. 场景动作使用 `layoutSlot` 控制工具栏/行内位置，使用 `metadata.ui` 配置图标、颜色、变体和尺寸；不要把工具栏动作复制进每一行
+19. UUID 引用列由运行时批量解析显示名称；只有业务键引用、服务端排序或导出需要稳定关联值时才创建显式 `related` 字段
+20. `lifecycleHooks.afterLoad` 只绑定 slot 为 `scenario.load.post` 的插件能力，并分别处理表单模型与列表当前页记录
+21. `detailTables` 明细实体继承当前功能/场景的运行时访问授权；不得为了让普通用户打开表单而授予 `system.metadata.manage`
+22. CLI 版本不代表目标平台镜像版本；运行页仍调用旧接口时先检查实例镜像和浏览器缓存
 
 ### 独立插件项目与开发文档
 
